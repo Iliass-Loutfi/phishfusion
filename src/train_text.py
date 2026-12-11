@@ -15,16 +15,19 @@ from metriques import afficher, choisir_seuil, evaluer
 from text_clean import nettoyer_pour_modele
 
 D = "data/processed/"
-VARIANTE = sys.argv[1] if len(sys.argv) > 1 else "propre"   # "brut" ou "propre"
+VARIANTE = sys.argv[1] if len(sys.argv) > 1 else "propre_synth"   # brut, propre ou propre_synth
 print("Variante :", VARIANTE)
 
 df = pd.read_csv(D + "emails.csv", keep_default_na=False)
+if "synth" in VARIANTE:
+    df = pd.concat([df, pd.read_csv(D + "emails_synth.csv", keep_default_na=False)], ignore_index=True)
+    df = df.drop_duplicates("id").reset_index(drop=True)
 df["texte"] = (df["sujet"].astype(str) + " . " + df["corps"].astype(str))
-if VARIANTE == "propre":
+if VARIANTE.startswith("propre"):
     df["texte"] = df["texte"].map(nettoyer_pour_modele)
 
 # Decoupage 70/15/15 par campagne (un meme sujet-type reste dans le meme ensemble)
-SPLIT = D + "emails_split.csv"
+SPLIT = D + f"emails_split_{'synth' if 'synth' in VARIANTE else 'reel'}.csv"
 if os.path.exists(SPLIT):
     df = df.merge(pd.read_csv(SPLIT), on="id")
 else:
@@ -73,6 +76,13 @@ print("Macro-F1 3 classes (test) :", round(f1_score(te["label"], modele.predict(
 
 res_test = evaluer(y(te), p_te, seuil)
 afficher("Texte / TF-IDF + regression logistique : phishing contre le reste (test)", res_test)
+
+# Resultats par origine des donnees
+for origine in sorted(te["source"].unique()):
+    m = (te["source"] == origine).values
+    if m.sum() and y(te)[m].sum() and (1 - y(te)[m]).sum():
+        r = evaluer(y(te)[m], p_te[m], seuil)
+        print(f"  [{origine:12s}] n={r['n']:5d} recall={r['recall_phishing']} fpr={r['fpr']} pr_auc={r['pr_auc']}")
 
 # FPR separe sur legitime et sur spam : le spam n'est pas du phishing
 for classe in ("legitime", "spam"):

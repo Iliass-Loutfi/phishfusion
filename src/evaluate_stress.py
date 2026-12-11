@@ -1,6 +1,7 @@
 """Teste les modeles sur des e-mails modernes qui n'ont pas servi a l'entrainement."""
 import glob
 import os
+import sys
 
 import joblib
 import pandas as pd
@@ -9,7 +10,9 @@ import xgboost as xgb
 from parser_eml import lire_eml
 from url_features import matrice
 
-txt = joblib.load("models/text_tfidf_lr_propre.joblib")
+VARIANTE = sys.argv[1] if len(sys.argv) > 1 else "propre_synth"
+print("Modele texte :", VARIANTE)
+txt = joblib.load(f"models/text_tfidf_lr_{VARIANTE}.joblib")
 import scipy.sparse as sp
 idx = list(txt["modele"].classes_).index("phishing")
 url_model = xgb.XGBClassifier()
