@@ -1,0 +1,12 @@
+{
+  "C": 100,
+  "test": {
+    "n": 1108,
+    "seuil": 0.1861,
+    "macro_f1": 0.9887,
+    "recall_phishing": 0.9934,
+    "precision_phishing": 0.9741,
+    "fpr": 0.0099,
+    "pr_auc": 0.9996
+  }
+}
