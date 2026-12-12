@@ -51,3 +51,32 @@ def lire_eml(chemin):
     sujet, corps, urls = analyser(msg)
     texte = nettoyer_pour_modele(nettoyer(sujet) + " . " + nettoyer(corps))
     return sujet, texte, urls
+
+
+def _message(source):
+    if isinstance(source, (bytes, bytearray)):
+        return email.message_from_bytes(bytes(source), policy=email.policy.default)
+    with open(source, "rb") as f:
+        return email.message_from_binary_file(f, policy=email.policy.default)
+
+
+def lire_eml_complet(source):
+    """Lit un .eml (chemin ou octets) : sujet, corps, URL, liens HTML, en-tetes, pieces jointes.
+    Rien n'est telecharge ni visite."""
+    msg = _message(source)
+    sujet, corps, urls = analyser(msg)
+    liens = []
+    for part in msg.walk():
+        if not part.is_multipart() and part.get_content_type() == "text/html":
+            soupe = BeautifulSoup(_texte(part), "html.parser")
+            liens += [(a.get_text(" ").strip(), a["href"]) for a in soupe.find_all("a", href=True)
+                      if a["href"].lower().startswith("http")]
+    pieces = [p.get_filename() for p in msg.iter_attachments() if p.get_filename()]
+    en_tetes = {
+        "from": str(msg.get("from", "") or ""),
+        "reply_to": str(msg.get("reply-to", "") or ""),
+        "return_path": str(msg.get("return-path", "") or ""),
+        "auth": str(msg.get("authentication-results", "") or ""),
+    }
+    return {"sujet": sujet, "corps": corps, "urls": urls, "liens": liens,
+            "en_tetes": en_tetes, "pieces_jointes": pieces}

@@ -1,0 +1,13 @@
+{
+  "C": 100,
+  "nom": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "test": {
+    "n": 1267,
+    "seuil": 0.8806,
+    "macro_f1": 0.9642,
+    "recall_phishing": 0.9022,
+    "precision_phishing": 0.9931,
+    "fpr": 0.0021,
+    "pr_auc": 0.9908
+  }
+}

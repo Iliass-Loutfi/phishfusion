@@ -1,0 +1,108 @@
+{
+  "texte": "tfidf",
+  "url_modele": "models/url_xgb_mail.json",
+  "seuil_haut": 0.6661155587959818,
+  "seuil_bas": 0.10543374878087257,
+  "resultats": {
+    "texte seul": {
+      "tous": {
+        "n": 1267,
+        "seuil": 0.7902,
+        "macro_f1": 0.9873,
+        "recall_phishing": 0.9685,
+        "precision_phishing": 0.9935,
+        "fpr": 0.0021,
+        "pr_auc": 0.9973
+      },
+      "avec_url": {
+        "n": 1089,
+        "seuil": 0.7902,
+        "macro_f1": 0.987,
+        "recall_phishing": 0.9692,
+        "precision_phishing": 0.993,
+        "fpr": 0.0025,
+        "pr_auc": 0.9973
+      }
+    },
+    "URL seule (XGBoost)": {
+      "tous": {
+        "n": 1267,
+        "seuil": 0.6029,
+        "macro_f1": 0.9142,
+        "recall_phishing": 0.8297,
+        "precision_phishing": 0.9132,
+        "fpr": 0.0263,
+        "pr_auc": 0.9163
+      },
+      "avec_url": {
+        "n": 1089,
+        "seuil": 0.6029,
+        "macro_f1": 0.9366,
+        "recall_phishing": 0.9007,
+        "precision_phishing": 0.9132,
+        "fpr": 0.0314,
+        "pr_auc": 0.9532
+      }
+    },
+    "regles seules": {
+      "tous": {
+        "n": 1267,
+        "seuil": 0.4105,
+        "macro_f1": 0.7153,
+        "recall_phishing": 0.6562,
+        "precision_phishing": 0.5347,
+        "fpr": 0.1905,
+        "pr_auc": 0.5662
+      },
+      "avec_url": {
+        "n": 1089,
+        "seuil": 0.4105,
+        "macro_f1": 0.7309,
+        "recall_phishing": 0.6781,
+        "precision_phishing": 0.5706,
+        "fpr": 0.187,
+        "pr_auc": 0.5921
+      }
+    },
+    "texte + URL": {
+      "tous": {
+        "n": 1267,
+        "seuil": 0.6473,
+        "macro_f1": 0.9926,
+        "recall_phishing": 0.9811,
+        "precision_phishing": 0.9968,
+        "fpr": 0.0011,
+        "pr_auc": 0.9989
+      },
+      "avec_url": {
+        "n": 1089,
+        "seuil": 0.6473,
+        "macro_f1": 0.993,
+        "recall_phishing": 0.9829,
+        "precision_phishing": 0.9965,
+        "fpr": 0.0013,
+        "pr_auc": 0.9988
+      }
+    },
+    "fusion complete (texte+URL+regles)": {
+      "tous": {
+        "n": 1267,
+        "seuil": 0.6661,
+        "macro_f1": 0.9926,
+        "recall_phishing": 0.9842,
+        "precision_phishing": 0.9936,
+        "fpr": 0.0021,
+        "pr_auc": 0.9983
+      },
+      "avec_url": {
+        "n": 1089,
+        "seuil": 0.6661,
+        "macro_f1": 0.993,
+        "recall_phishing": 0.9863,
+        "precision_phishing": 0.9931,
+        "fpr": 0.0025,
+        "pr_auc": 0.9984
+      }
+    }
+  }
+}

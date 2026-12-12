@@ -12,7 +12,12 @@ from url_features import matrice
 
 VARIANTE = sys.argv[1] if len(sys.argv) > 1 else "propre_synth"
 print("Modele texte :", VARIANTE)
-txt = joblib.load(f"models/text_tfidf_lr_{VARIANTE}.joblib")
+if VARIANTE == "emb":
+    from embedding_utils import charger, embeddings
+    txt = joblib.load("models/text_emb_lr.joblib")
+    tok, mod = charger(txt["nom"])
+else:
+    txt = joblib.load(f"models/text_tfidf_lr_{VARIANTE}.joblib")
 import scipy.sparse as sp
 idx = list(txt["modele"].classes_).index("phishing")
 url_model = xgb.XGBClassifier()
@@ -22,7 +27,10 @@ lignes = []
 for attendu in ("legitime", "phishing"):
     for chemin in sorted(glob.glob(f"data/stress/{attendu}/*.eml")):
         sujet, texte, urls = lire_eml(chemin)
-        X = sp.hstack([txt["mot"].transform([texte]), txt["car"].transform([texte])]).tocsr()
+        if VARIANTE == "emb":
+            X = embeddings([texte], tok, mod)
+        else:
+            X = sp.hstack([txt["mot"].transform([texte]), txt["car"].transform([texte])]).tocsr()
         p_txt = float(txt["modele"].predict_proba(X)[0, idx])
         p_url = float(url_model.predict_proba(matrice(urls))[:, 1].max()) if urls else None
         lignes.append({"attendu": attendu, "sujet": sujet[:42], "p_texte": round(p_txt, 3),

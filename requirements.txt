@@ -1,0 +1,14 @@
+pandas
+scikit-learn
+xgboost
+torch
+transformers
+beautifulsoup4
+tldextract
+fastapi
+uvicorn
+python-multipart
+streamlit
+pytest
+joblib
+httpx
